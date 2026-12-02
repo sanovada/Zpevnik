@@ -26,13 +26,18 @@
         <div class="bar-row">
           <h1 id="app-title">Zpěvník</h1>
           <span id="count" class="muted" aria-live="polite"></span>
+          <a id="pl-link" class="icon-btn" href="#/p" aria-label="Playlisty" title="Playlisty">☰</a>
           <button id="theme-btn" class="icon-btn" type="button" aria-label="Vzhled"></button>
         </div>
-        <form id="search-form" role="search">
+        <div id="pick-bar" hidden>
+          <span>Přidáváš do <strong id="pick-name"></strong> <span id="pick-count" class="muted"></span></span>
+          <button id="pick-done" class="btn primary" type="button">Hotovo</button>
+        </div>
+        <form id="search-form" class="search-form" role="search">
           <label for="search" class="visually-hidden">Hledat</label>
-          <input id="search" type="search" placeholder="Hledat název, interpreta nebo text…"
+          <input id="search" class="search-input" type="search" placeholder="Hledat název, interpreta nebo text…"
                  autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-          <button id="search-clear" type="button" aria-label="Smazat hledání" title="Smazat hledání" hidden>✕</button>
+          <button id="search-clear" class="search-clear" type="button" aria-label="Smazat hledání" title="Smazat hledání" hidden>✕</button>
         </form>
         <div class="filters">
           <label for="artist" class="visually-hidden">Interpret</label>
@@ -43,7 +48,7 @@
           <button id="favs-btn" class="chip" type="button" aria-pressed="false" aria-label="Jen oblíbené" title="Jen oblíbené">★</button>
         </div>
       </header>
-      <ul id="list"></ul>
+      <ul id="list" class="rows"></ul>
       <nav id="az" aria-label="Skok na písmeno" hidden></nav>
       <p id="empty" class="muted center" hidden>Nic nenalezeno.</p>
     </section>
@@ -52,11 +57,16 @@
     <section id="view-song" class="view" aria-labelledby="s-title" hidden>
       <header class="bar song-bar">
         <div class="bar-row">
-          <button id="back" class="icon-btn" type="button" aria-label="Zpět na seznam">‹</button>
+          <button id="back" class="icon-btn back" type="button" aria-label="Zpět">‹</button>
           <div class="song-head">
             <h2 id="s-title"></h2>
             <button id="s-artist" class="muted" type="button" title="Další písničky interpreta"></button>
           </div>
+          <span id="pl-step" class="step" hidden>
+            <button type="button" class="icon-btn" id="pl-step-prev" aria-label="Předchozí píseň v playlistu" title="Předchozí píseň v playlistu">⏮</button>
+            <button type="button" class="icon-btn" id="pl-step-next" aria-label="Další píseň v playlistu" title="Další píseň v playlistu">⏭</button>
+          </span>
+          <button id="add-pl" class="icon-btn" type="button" aria-label="Přidat do playlistu" title="Přidat do playlistu" hidden>＋</button>
           <button id="fav" class="icon-btn" type="button" aria-pressed="false" aria-label="Oblíbená">☆</button>
         </div>
         <div class="tools" role="toolbar" aria-label="Zobrazení písničky">
@@ -77,11 +87,84 @@
         </div>
       </header>
       <article id="song"></article>
+      <nav id="pl-nav" aria-label="Playlist" hidden>
+        <a id="pl-prev" class="btn" href="#/" data-replace>‹ <span></span></a>
+        <a id="pl-pos" class="muted" href="#/p"></a>
+        <a id="pl-next" class="btn" href="#/" data-replace><span></span> ›</a>
+      </nav>
+    </section>
+
+    <!-- Playlists -->
+    <section id="view-playlists" class="view" aria-labelledby="pls-title" hidden>
+      <header class="bar">
+        <div class="bar-row">
+          <button class="icon-btn back" type="button" aria-label="Zpět">‹</button>
+          <h2 id="pls-title" class="bar-title">Playlisty</h2>
+          <button id="auth-btn" class="btn" type="button"></button>
+        </div>
+      </header>
+      <ul id="pl-list" class="rows"></ul>
+      <p id="pl-empty" class="muted center" hidden></p>
+      <div id="pl-actions" class="actions" hidden>
+        <button id="pl-new" class="btn primary" type="button">+ Nový playlist</button>
+      </div>
+    </section>
+
+    <!-- One playlist -->
+    <section id="view-playlist" class="view" aria-labelledby="p-title" hidden>
+      <header class="bar">
+        <div class="bar-row">
+          <button class="icon-btn back" type="button" aria-label="Zpět na playlisty">‹</button>
+          <div class="song-head">
+            <h2 id="p-title"></h2>
+            <div id="p-count" class="muted"></div>
+          </div>
+          <button id="p-edit" class="btn" type="button" aria-pressed="false" hidden>Upravit</button>
+        </div>
+        <form id="p-search-form" class="search-form" role="search">
+          <label for="p-search" class="visually-hidden">Hledat v playlistu</label>
+          <input id="p-search" class="search-input" type="search" placeholder="Hledat v playlistu…"
+                 autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button id="p-search-clear" class="search-clear" type="button" aria-label="Smazat hledání" title="Smazat hledání" hidden>✕</button>
+        </form>
+        <div id="p-tools" class="tools" hidden>
+          <button type="button" data-pact="add">+ Přidat písně</button>
+          <button type="button" data-pact="rename">Přejmenovat</button>
+          <button type="button" data-pact="delete" class="danger">Smazat</button>
+        </div>
+      </header>
+      <ol id="p-songs" class="rows"></ol>
+      <p id="p-empty" class="muted center" hidden></p>
     </section>
   </main>
 
   <div id="chord-pop" role="dialog" aria-label="Hmat akordu" hidden></div>
   <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Generic prompt / confirm / login -->
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <form id="dlg-form">
+      <h3 id="dlg-title"></h3>
+      <p id="dlg-text" class="muted"></p>
+      <label for="dlg-input" class="visually-hidden" id="dlg-label"></label>
+      <input id="dlg-input" autocomplete="off" spellcheck="false">
+      <p id="dlg-error" class="err" role="alert" hidden></p>
+      <div class="dlg-btns">
+        <button id="dlg-cancel" class="btn" type="button">Zrušit</button>
+        <button id="dlg-ok" class="btn primary" type="submit">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add the open song to playlists -->
+  <dialog id="pl-dlg" aria-labelledby="pl-dlg-title">
+    <h3 id="pl-dlg-title">Přidat do playlistu</h3>
+    <div id="pl-dlg-list" class="checks"></div>
+    <div class="dlg-btns">
+      <button id="pl-dlg-new" class="btn" type="button">+ Nový playlist</button>
+      <button id="pl-dlg-close" class="btn primary" type="button">Hotovo</button>
+    </div>
+  </dialog>
   <noscript><p class="center">Zpěvník potřebuje zapnutý JavaScript.</p></noscript>
 </body>
 </html>

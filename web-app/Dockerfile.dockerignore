@@ -3,4 +3,5 @@
 !web-app/static
 !web-app/nginx.conf
 !web-app/security-headers.conf
+!web-app/api-proxy.conf
 !songs/*.tex
