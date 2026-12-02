@@ -8,7 +8,6 @@ x-hardening: &hardening
   cap_drop:
     - ALL
   pids_limit: 100
-  mem_limit: 128m
   logging:
     driver: json-file
     options: { max-size: "5m", max-file: "3" }
@@ -21,9 +20,32 @@ services:
       dockerfile: web-app/Dockerfile
     image: zpevnik:latest
     container_name: zpevnik
+    mem_limit: 128m
     tmpfs:
       - /tmp:size=16m
+    depends_on:
+      - api
     ports:
       # Only reachable from this machine (cloudflared on the same host).
-      # For LAN access use "8080:8080" instead.
+      # Do not open it to the LAN ("8080:8080"): nginx trusts the CF-Connecting-IP header,
+      # so LAN clients could dodge the login limits, and the password would travel unencrypted.
       - "127.0.0.1:8080:8080"
+
+  # Playlist API – reachable only through nginx (/api/), stores data in the "playlists" volume
+  api:
+    <<: *hardening
+    build: ./api
+    image: zpevnik-api:latest
+    container_name: zpevnik-api
+    mem_limit: 160m   # scrypt needs ~32 MB per login
+    tmpfs:
+      - /tmp:size=8m
+    env_file:
+      # ZPEVNIK_PASSWORD_HASH=... (python api/server.py hash-password); not in git
+      - path: .env
+        required: false
+    volumes:
+      - playlists:/data
+
+volumes:
+  playlists:
